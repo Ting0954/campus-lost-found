@@ -1,5 +1,6 @@
 package com.lab.lostfound.service;
 
+import com.lab.lostfound.constant.ItemConstants;
 import com.lab.lostfound.dao.ItemDao;
 import com.lab.lostfound.entity.Item;
 import com.lab.lostfound.exception.BusinessException;
@@ -15,6 +16,12 @@ public class ItemService {
 
     public List<Item> listAll() {
         return itemDao.findAll();
+    }
+
+    /** 按关键词 / 类型 / 分类筛选列表，空条件视为不过滤。 */
+    public List<Item> listFiltered(String keyword, String type, String category) {
+        return itemDao.findByCondition(
+                trim(keyword), trim(type), trim(category));
     }
 
     public int add(Item item) {
@@ -33,7 +40,7 @@ public class ItemService {
         if (type.isEmpty()) {
             throw new BusinessException("请选择类型（失物 / 招领）");
         }
-        if (!"lost".equals(type) && !"found".equals(type)) {
+        if (!ItemConstants.TYPE_LOST.equals(type) && !ItemConstants.TYPE_FOUND.equals(type)) {
             throw new BusinessException("类型只能是 lost（失物）或 found（招领）");
         }
         if (location.isEmpty()) {
@@ -47,6 +54,9 @@ public class ItemService {
         if (category.isEmpty()) {
             category = "其他";
         }
+        if (!ItemConstants.isValidCategory(category)) {
+            throw new BusinessException("分类只能是：证件 / 电子 / 书籍 / 生活用品 / 其他");
+        }
         String description = trim(item.getDescription());
 
         item.setTitle(title);
@@ -55,7 +65,7 @@ public class ItemService {
         item.setLocation(location);
         item.setContact(contact);
         item.setDescription(description.isEmpty() ? null : description);
-        item.setStatus("open");
+        item.setStatus(ItemConstants.STATUS_OPEN);
 
         return itemDao.insert(item);
     }

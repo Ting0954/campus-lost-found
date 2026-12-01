@@ -1,5 +1,6 @@
 package com.lab.lostfound.service;
 
+import com.lab.lostfound.constant.ItemConstants;
 import com.lab.lostfound.dao.ClaimDao;
 import com.lab.lostfound.dao.ItemDao;
 import com.lab.lostfound.entity.Claim;
@@ -33,7 +34,7 @@ public class ClaimService {
         if (applicant.equals(item.getPublisher())) {
             throw new BusinessException("不能认领自己发布的物品");
         }
-        if (!"open".equals(item.getStatus())) {
+        if (!ItemConstants.STATUS_OPEN.equals(item.getStatus())) {
             throw new BusinessException("该物品已被认领或已完成，无法申请");
         }
         if (claimDao.countPendingByItem(itemId) > 0) {
@@ -45,7 +46,7 @@ public class ClaimService {
         claim.setApplicant(applicant);
         claim.setMessage(message == null ? "" : message.trim());
         int id = claimDao.insert(claim);
-        itemDao.updateStatus(itemId, "claimed");
+        itemDao.updateStatus(itemId, ItemConstants.STATUS_CLAIMED);
         return id;
     }
 
@@ -61,15 +62,15 @@ public class ClaimService {
         if (reviewer == null || !reviewer.equals(item.getPublisher())) {
             throw new BusinessException("无权审核他人发布的物品");
         }
-        if (!"pending".equals(claim.getStatus())) {
+        if (!ItemConstants.CLAIM_PENDING.equals(claim.getStatus())) {
             throw new BusinessException("该申请已处理，不能重复审核");
         }
         if ("approve".equals(decision)) {
-            claimDao.updateStatus(claimId, "approved");
-            itemDao.updateStatus(item.getId(), "done");
+            claimDao.updateStatus(claimId, ItemConstants.CLAIM_APPROVED);
+            itemDao.updateStatus(item.getId(), ItemConstants.STATUS_DONE);
         } else if ("reject".equals(decision)) {
-            claimDao.updateStatus(claimId, "rejected");
-            itemDao.updateStatus(item.getId(), "open");
+            claimDao.updateStatus(claimId, ItemConstants.CLAIM_REJECTED);
+            itemDao.updateStatus(item.getId(), ItemConstants.STATUS_OPEN);
         } else {
             throw new BusinessException("无效的审核操作");
         }
