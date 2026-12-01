@@ -1,5 +1,5 @@
 -- =============================================================
--- 校园失物招领管理系统 初始数据库脚本（实验四 MVP）
+-- 校园失物招领管理系统 数据库脚本（实验五：登录 + 认领闭环）
 -- 兼容 MySQL 5.6 / 8.x；字符集 utf8mb4
 -- 执行：mysql -u root -p < init.sql
 -- =============================================================
@@ -7,7 +7,20 @@ CREATE DATABASE IF NOT EXISTS lost_found_db
     DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE lost_found_db;
 
+DROP TABLE IF EXISTS claim;
 DROP TABLE IF EXISTS item;
+DROP TABLE IF EXISTS `user`;
+
+-- 用户表（演示账号：admin/123456 发布者，student/123456 普通用户）
+CREATE TABLE `user` (
+    username  VARCHAR(50)  NOT NULL COMMENT '登录账号',
+    password  VARCHAR(100) NOT NULL COMMENT '密码（MVP 明文，正式项目应哈希加盐）',
+    nickname  VARCHAR(50)  NOT NULL COMMENT '昵称',
+    role      VARCHAR(10)  NOT NULL DEFAULT 'user' COMMENT '角色：user=普通用户，admin=发布者/管理员',
+    PRIMARY KEY (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统用户表';
+
+-- 物品表（publisher 为发布者账号；status：open=待处理，claimed=已认领待审核，done=已完成）
 CREATE TABLE item (
     id          INT NOT NULL AUTO_INCREMENT COMMENT '主键',
     title       VARCHAR(100) NOT NULL COMMENT '物品名称',
@@ -16,12 +29,34 @@ CREATE TABLE item (
     location    VARCHAR(100) NOT NULL COMMENT '丢失或拾获地点',
     description VARCHAR(500) DEFAULT NULL COMMENT '物品描述',
     contact     VARCHAR(50)  NOT NULL COMMENT '联系方式',
-    status      VARCHAR(20)  NOT NULL DEFAULT 'open' COMMENT '状态：open=待处理，done=已完成',
+    publisher   VARCHAR(50)  NOT NULL COMMENT '发布者账号',
+    status      VARCHAR(20)  NOT NULL DEFAULT 'open' COMMENT '状态：open=待处理，claimed=已认领待审核，done=已完成',
     create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发布时间',
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    KEY idx_publisher (publisher),
+    KEY idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='失物招领物品表';
 
-INSERT INTO item (title, category, type, location, description, contact, status) VALUES
-('黑色双肩背包', '生活用品', 'lost', '图书馆三楼自习区', '内有笔记本电脑与学生证，黑色双肩包，拉链处有小熊挂件。', '13800000001', 'open'),
-('一串钥匙（带小熊挂件）', '其他', 'found', '第二食堂门口', '银色钥匙约3把，带棕色小熊挂件，拾获时间为中午。', '13800000002', 'open'),
-('校园卡（母函嫣）', '证件', 'lost', '教学楼A座201', '卡面姓名母函嫣，学号24110741071，捡到请联系，必有重谢。', '13800000003', 'open');
+-- 认领记录表（status：pending=待审核，approved=已通过，rejected=已拒绝）
+CREATE TABLE claim (
+    id          INT NOT NULL AUTO_INCREMENT COMMENT '主键',
+    item_id     INT NOT NULL COMMENT '被认领物品 id',
+    applicant   VARCHAR(50) NOT NULL COMMENT '认领人账号',
+    message     VARCHAR(300) DEFAULT NULL COMMENT '认领留言',
+    status      VARCHAR(10) NOT NULL DEFAULT 'pending' COMMENT '状态：pending/approved/rejected',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '申请时间',
+    PRIMARY KEY (id),
+    KEY idx_item (item_id),
+    KEY idx_applicant (applicant)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='认领记录表';
+
+-- 演示用户
+INSERT INTO `user`(username, password, nickname, role) VALUES
+('admin',   '123456', '管理员（发布者）', 'admin'),
+('student', '123456', '同学小失',         'user');
+
+-- 初始物品（admin 发布两条，student 发布一条）
+INSERT INTO item (title, category, type, location, description, contact, publisher, status) VALUES
+('黑色双肩背包', '生活用品', 'lost', '图书馆三楼自习区', '内有笔记本电脑与学生证，黑色双肩包，拉链处有小熊挂件。', '13800000001', 'admin',   'open'),
+('一串钥匙（带小熊挂件）', '其他', 'found', '第二食堂门口', '银色钥匙约3把，带棕色小熊挂件，拾获时间为中午。', '13800000002', 'admin',   'open'),
+('校园卡（母函嫣）', '证件', 'lost', '教学楼A座201', '卡面姓名母函嫣，学号24110741071，捡到请联系，必有重谢。', '13800000003', 'student', 'open');
