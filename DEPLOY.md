@@ -36,6 +36,8 @@ mysql -u root -p < sql/init.sql
 - `admin / 123456`：发布者（管理员）
 - `student / 123456`：普通用户
 
+> 库内 `user.password` 保存的是口令的 SHA-256 加盐散列（`saltHex:hashHex`，由 `util/PasswordUtil` 生成与比对），不存储明文；重新初始化脚本后演示口令仍为 `123456`。
+
 ### 2. 构建 WAR 包
 
 在项目根目录执行（需先配置好 JDK8 与 Maven）：

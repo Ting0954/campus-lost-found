@@ -7,12 +7,16 @@
 ## 功能
 
 ### 物品信息
-- 物品列表：JSTL/EL（`c:forEach`、`c:if`、`c:choose`、`c:out`、`fn:length`）渲染失物 / 招领信息，按发布时间倒序。
-- 发布信息：表单新增失物 / 招领，`ItemService` 做必填与类型校验，成功后 PRG 重定向到列表，失败回显错误与已填内容。
+- 物品列表：JSTL/EL（`c:forEach`、`c:if`、`c:choose`、`c:out`、`fn:length`）渲染失物 / 招领信息，按发布时间倒序；支持按标题关键词、类型、分类组合筛选。
+- 发布信息：表单新增失物 / 招领，`ItemService` 做必填、类型与分类白名单校验，成功后 PRG 重定向到列表，失败回显错误与已填内容。
 
 ### 登录与会话
-- 账号密码登录，登录用户写入 Session；`LoginFilter` 拦截除 `/login`、`/logout` 外的所有请求，未登录跳转登录页。
+- 账号密码登录，登录用户写入 Session，会话 30 分钟无操作自动失效；`LoginFilter` 拦截除 `/login`、`/logout`、`/health` 外的所有请求，未登录跳转登录页。
+- 口令以 SHA-256 加盐散列存储（`PasswordUtil`，格式 `saltHex:hashHex`），数据库不保存明文；登录使用常量时间比对。
 - 演示账号：`admin/123456`（发布者）、`student/123456`（普通用户）。
+
+### 异常与错误页
+- 未捕获异常 / HTTP 500 跳系统异常页，404 跳页面缺失页；业务校验错误仍由对应表单页回显。
 
 ### 认领闭环
 - 普通用户可对他人发布、处于 `open` 状态的物品提交认领申请并填写留言。
@@ -61,6 +65,8 @@ campus-lost-found/
     ├── java/com/lab/lostfound/
     │   ├── entity/Item.java / User.java / Claim.java
     │   ├── util/DBUtil.java        # JDBC 连接（环境变量 > db.properties > 默认值）
+    │   ├── util/PasswordUtil.java   # 口令 SHA-256 加盐散列与比对
+    │   ├── constant/ItemConstants.java # 类型/状态/角色/分类白名单常量
     │   ├── exception/BusinessException.java
     │   ├── dao/BaseDao.java / ItemDao.java / UserDao.java / ClaimDao.java
     │   ├── service/ItemService.java / UserService.java / ClaimService.java
