@@ -12,9 +12,10 @@ DROP TABLE IF EXISTS item;
 DROP TABLE IF EXISTS `user`;
 
 -- 用户表（演示账号：admin/123456 发布者，student/123456 普通用户）
+-- password 列保存 SHA-256 盐散列，格式 saltHex:hashHex，不存储明文口令
 CREATE TABLE `user` (
     username  VARCHAR(50)  NOT NULL COMMENT '登录账号',
-    password  VARCHAR(100) NOT NULL COMMENT '密码（MVP 明文，正式项目应哈希加盐）',
+    password  VARCHAR(100) NOT NULL COMMENT '口令盐散列（saltHex:sha256hex），不存明文',
     nickname  VARCHAR(50)  NOT NULL COMMENT '昵称',
     role      VARCHAR(10)  NOT NULL DEFAULT 'user' COMMENT '角色：user=普通用户，admin=发布者/管理员',
     PRIMARY KEY (username)
@@ -50,10 +51,10 @@ CREATE TABLE claim (
     KEY idx_applicant (applicant)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='认领记录表';
 
--- 演示用户
+-- 演示用户（password 为口令 123456 的 SHA-256 盐散列，由 PasswordUtil 生成）
 INSERT INTO `user`(username, password, nickname, role) VALUES
-('admin',   '123456', '管理员（发布者）', 'admin'),
-('student', '123456', '同学小失',         'user');
+('admin',   '00dd95e18879378aabcc4607fff9e478:7a852aa2186492401246eff2f2ff1a24852b1714b034a071e9040ea025825bab', '管理员（发布者）', 'admin'),
+('student', '5850b41940af27058237a89539c55fd0:9ee7a3c1b6c364a8052931eee50fee4d0dc9983e3399d57f1a029f8906a77879', '同学小失',         'user');
 
 -- 初始物品（admin 发布两条，student 发布一条）
 INSERT INTO item (title, category, type, location, description, contact, publisher, status) VALUES
