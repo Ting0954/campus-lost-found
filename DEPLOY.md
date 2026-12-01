@@ -108,6 +108,17 @@ D:\tomcat\apache-tomcat-9.0.121\bin\startup.bat
   再执行 `startup.bat`，控制台正常打印 `Using CATALINA_HOME: ...`，8080 端口开始监听。
 - **经验**：脱离 IDE 用命令行启动 Tomcat 时，`JAVA_HOME` 与 `CATALINA_HOME` 必须在同一命令行会话内生效；可在系统环境变量中永久配置，避免每次手动设置。
 
+## 五附、常见故障分支排查
+
+| 故障现象 | 可能原因 | 排查与处理 |
+| --- | --- | --- |
+| 启动报端口 8080 占用 / `BindException` | 8080 被其他进程或旧 Tomcat 实例占用 | `netstat -ano \| findstr 8080` 找到占用 PID 并结束；或修改 `conf/server.xml` 的 `Connector port`，并同步访问端口。 |
+| 页面报数据库连接失败 / 健康检查 `db:DOWN` | MySQL 未启动、库名/账号/口令不对、网络不通 | 先确认 MySQL 服务在运行；核对 `src/main/resources/db.properties`（或环境变量 `DB_URL/DB_USERNAME/DB_PASSWORD`）；用同一账号口令在客户端连通 `lost_found_db`。 |
+| 部署后类缺失 / 命名空间报错 | Tomcat 版本与依赖不匹配（误用 Tomcat10+ 或 `jakarta.*`） | 本项目固定 Tomcat9 + `javax.*`；确认容器为 9.0.x，`javax.servlet-api` 为 `provided`，未引入 `jakarta.servlet.*`。 |
+| WAR 放入 webapps 后目录未解压、访问 404 | WAR 未被自动解压或上下文路径不符 | 查看 `logs/catalina.*.log` 是否有部署记录；等待自动解压完成，或删除已解压目录后重新复制 WAR；核对访问路径 `/campus-lost-found/...`。 |
+| 上下文路径错误 / 找不到应用 | WAR 名称与上下文路径不一致 | 上下文默认为 WAR 文件名（去掉 `.war`），即 `/campus-lost-found`；访问路径必须带该上下文，不要直接用根路径 `/`。 |
+| 健康检查接口返回 503 | 数据库不可达 | 按“数据库连接失败”分支排查；应用本身已启动时 `/health` 的 `app` 仍为 `UP`，仅 `db` 为 `DOWN`。 |
+
 ## 六、容器化草稿（未在本机实测）
 
 仓库根目录提供 `Dockerfile`（应用镜像）与 `docker-compose.yml`（应用 + MySQL 编排草稿）。由于本机未安装 Docker / WSL2，本实验未实际运行容器；后续具备 Docker 环境时可参照草稿构建。
@@ -116,5 +127,18 @@ D:\tomcat\apache-tomcat-9.0.121\bin\startup.bat
 
 | AI 给出的部署建议 | 是否采纳 | 判断依据 |
 | --- | --- | --- |
-| 将数据库连接参数（账号、密码、URL）从代码硬编码改为外置配置（环境变量或外部 `properties` 文件），按环境切换。 | **采纳为改进方向** | 符合十二要素应用的配置外置原则，便于开发 / 测试 / 生产切换，也避免数据库口令随源码提交；当前 MVP 暂保留硬编码，列入后续加固项。 |
+| 将数据库连接参数（账号、密码、URL）从代码硬编码改为外置配置（环境变量或外部 `properties` 文件），按环境切换。 | **已采纳并落地（实验七加固）** | 符合十二要素应用的配置外置原则；`DBUtil` 按“环境变量 `DB_URL/DB_USERNAME/DB_PASSWORD` → `db.properties` → 默认值兜底”读取，模板见 `config/db.properties.template`，本机配置 `src/main/resources/db.properties` 已加入 `.gitignore` 不入库。 |
 | 用 Docker Compose 一键编排“应用容器 + MySQL 容器”，实现多容器一键拉起。 | **本次不采纳** | 本机未安装 Docker Desktop 与 WSL2，也无云服务器环境，当前课程实验条件不具备；仅保留 `Dockerfile` / `compose` 草稿备用，不在本次部署中执行。 |
+
+## 八、部署工件清单
+
+| 工件 | 仓库路径 | 说明 |
+| --- | --- | --- |
+| 部署文档 | `DEPLOY.md` | 选型理由、命令级步骤、外部访问、故障分支排查、工件清单。 |
+| 数据库初始化脚本 | `sql/init.sql` | 建库、建 `user/item/claim` 三表与演示账号、初始数据。 |
+| 数据库配置模板 | `config/db.properties.template` | 连接参数模板；复制为 `src/main/resources/db.properties` 后按本机填写。 |
+| 本机数据库配置 | `src/main/resources/db.properties` | 本机运行配置，含口令，已被 `.gitignore` 排除，不入库。 |
+| 健康检查 | `src/main/java/com/lab/lostfound/servlet/HealthServlet.java` | `GET /health` 返回应用与数据库状态，数据库不可用返回 503。 |
+| 部署后验证脚本 | `scripts/verify-deploy.ps1` | 检查 WAR、8080 端口、`/health` 接口并输出状态。 |
+| 容器化草稿 | `Dockerfile`、`docker-compose.yml` | 应用镜像与应用 + MySQL 编排草稿，本机未实测。 |
+| 构建配置 | `pom.xml` | war 打包，JavaEE8 `javax.servlet-api`（provided）、JSTL、MySQL 驱动。 |
