@@ -1,0 +1,20 @@
+# Maven 构建输出
+target/
+*.class
+
+# IDEA / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# 日志与临时文件
+*.log
+*.tmp
+.DS_Store
