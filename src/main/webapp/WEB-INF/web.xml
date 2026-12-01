@@ -11,6 +11,11 @@
         <welcome-file>index.jsp</welcome-file>
     </welcome-file-list>
 
+    <!-- 会话超时：登录态 30 分钟无操作自动失效，单位分钟 -->
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
     <!-- 统一编码过滤器：声明在最前，先于业务 Servlet 执行 -->
     <filter>
         <filter-name>encodingFilter</filter-name>
@@ -122,5 +127,19 @@
         <servlet-name>healthServlet</servlet-name>
         <url-pattern>/health</url-pattern>
     </servlet-mapping>
+
+    <!-- 全局错误页：404 跳缺失页，500 与未捕获异常跳系统异常页 -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/WEB-INF/jsp/error-404.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/jsp/error-500.jsp</location>
+    </error-page>
+    <error-page>
+        <exception-type>java.lang.Throwable</exception-type>
+        <location>/WEB-INF/jsp/error-500.jsp</location>
+    </error-page>
 
 </web-app>
