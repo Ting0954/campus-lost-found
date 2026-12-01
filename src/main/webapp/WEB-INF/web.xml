@@ -25,6 +25,16 @@
         <url-pattern>/*</url-pattern>
     </filter-mapping>
 
+    <!-- 登录检查过滤器：编码之后执行，未登录除白名单（/login、/logout）外跳 /login -->
+    <filter>
+        <filter-name>loginFilter</filter-name>
+        <filter-class>com.lab.lostfound.filter.LoginFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>loginFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
     <!-- 物品列表 -->
     <servlet>
         <servlet-name>itemListServlet</servlet-name>
@@ -43,6 +53,64 @@
     <servlet-mapping>
         <servlet-name>itemAddServlet</servlet-name>
         <url-pattern>/items/add</url-pattern>
+    </servlet-mapping>
+
+    <!-- 登录 / 注销 -->
+    <servlet>
+        <servlet-name>loginServlet</servlet-name>
+        <servlet-class>com.lab.lostfound.servlet.LoginServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>loginServlet</servlet-name>
+        <url-pattern>/login</url-pattern>
+    </servlet-mapping>
+    <servlet>
+        <servlet-name>logoutServlet</servlet-name>
+        <servlet-class>com.lab.lostfound.servlet.LogoutServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>logoutServlet</servlet-name>
+        <url-pattern>/logout</url-pattern>
+    </servlet-mapping>
+
+    <!-- 认领申请 -->
+    <servlet>
+        <servlet-name>claimApplyServlet</servlet-name>
+        <servlet-class>com.lab.lostfound.servlet.ClaimApplyServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>claimApplyServlet</servlet-name>
+        <url-pattern>/claims/apply</url-pattern>
+    </servlet-mapping>
+
+    <!-- 发布者审核 -->
+    <servlet>
+        <servlet-name>claimReviewServlet</servlet-name>
+        <servlet-class>com.lab.lostfound.servlet.ClaimReviewServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>claimReviewServlet</servlet-name>
+        <url-pattern>/claims/review</url-pattern>
+    </servlet-mapping>
+
+    <!-- 我的认领 -->
+    <servlet>
+        <servlet-name>myClaimsServlet</servlet-name>
+        <servlet-class>com.lab.lostfound.servlet.MyClaimsServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>myClaimsServlet</servlet-name>
+        <url-pattern>/myclaims</url-pattern>
+    </servlet-mapping>
+
+    <!-- 我的发布 -->
+    <servlet>
+        <servlet-name>myItemsServlet</servlet-name>
+        <servlet-class>com.lab.lostfound.servlet.MyItemsServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>myItemsServlet</servlet-name>
+        <url-pattern>/myitems</url-pattern>
     </servlet-mapping>
 
 </web-app>

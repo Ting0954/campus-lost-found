@@ -1,0 +1,90 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的认领 - 校园失物招领</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif; background: #f2f5fa; color: #2c3e50; }
+        .wrap { max-width: 1000px; margin: 0 auto; padding: 34px 20px; }
+        .card { background: #fff; border-radius: 14px; box-shadow: 0 8px 28px rgba(40,80,140,.10); padding: 28px 32px; }
+        .nav { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 18px; }
+        .nav a { color: #2f6fed; text-decoration: none; font-size: 14px; }
+        .nav .me { margin-left: auto; color: #5a6b80; font-size: 13.5px; }
+        h1 { margin: 0 0 6px; font-size: 23px; color: #1f4e79; }
+        .sub { color: #8a94a6; font-size: 13px; margin-bottom: 18px; }
+        .ok { background: #e8f7ee; border: 1px solid #b7e4c7; color: #1e7d43; padding: 11px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { border: 1px solid #e3e9f2; padding: 9px 10px; text-align: left; vertical-align: middle; word-break: break-word; }
+        th { background: #eaf1fb; color: #1f4e79; font-weight: 700; white-space: nowrap; }
+        tbody tr:nth-child(even) td { background: #f8fbff; }
+        td.time { color: #7a8699; white-space: nowrap; font-size: 12px; }
+        .tag { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .tag.lost { background: #fdecea; color: #d64545; }
+        .tag.found { background: #e8f7ee; color: #1e7d43; }
+        .st { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .st.pending { background: #fff4e0; color: #b8860b; }
+        .st.approved { background: #e8f7ee; color: #1e7d43; }
+        .st.rejected { background: #fdecea; color: #c0392b; }
+        .empty { text-align: center; color: #9aa6b5; padding: 34px 0 !important; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="card">
+        <div class="nav">
+            <a href="${pageContext.request.contextPath}/items">物品列表</a>
+            <a href="${pageContext.request.contextPath}/myitems">我的发布</a>
+            <span class="me">当前用户：<c:out value="${loginUser.nickname}"/>（<c:out value="${loginUser.username}"/>） · <a href="${pageContext.request.contextPath}/logout">退出登录</a></span>
+        </div>
+        <h1>我的认领</h1>
+        <div class="sub">查看你提交过的全部认领申请及审核结果</div>
+
+        <c:if test="${param.msg == 'ok'}">
+            <div class="ok">认领申请已提交，等待发布者审核。</div>
+        </c:if>
+
+        <table>
+            <thead>
+            <tr>
+                <th>物品名称</th>
+                <th>类型</th>
+                <th>认领留言</th>
+                <th>状态</th>
+                <th>申请时间</th>
+            </tr>
+            </thead>
+            <tbody>
+            <c:forEach items="${claimList}" var="c">
+                <tr>
+                    <td><c:out value="${c.itemTitle}"/></td>
+                    <td>
+                        <c:choose>
+                            <c:when test="${c.itemType == 'lost'}"><span class="tag lost">失物</span></c:when>
+                            <c:otherwise><span class="tag found">招领</span></c:otherwise>
+                        </c:choose>
+                    </td>
+                    <td><c:out value="${c.message}"/></td>
+                    <td>
+                        <c:choose>
+                            <c:when test="${c.status == 'pending'}"><span class="st pending">待审核</span></c:when>
+                            <c:when test="${c.status == 'approved'}"><span class="st approved">已通过</span></c:when>
+                            <c:otherwise><span class="st rejected">已拒绝</span></c:otherwise>
+                        </c:choose>
+                    </td>
+                    <td class="time"><c:out value="${c.createTime}"/></td>
+                </tr>
+            </c:forEach>
+            <c:if test="${empty claimList}">
+                <tr><td colspan="5" class="empty">你还没有提交过认领申请，可到物品列表选择物品认领。</td></tr>
+            </c:if>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
