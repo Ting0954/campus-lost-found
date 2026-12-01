@@ -18,7 +18,7 @@ import java.util.List;
  */
 public class LoginFilter implements Filter {
 
-    private static final List<String> WHITELIST = Arrays.asList("/login", "/logout");
+    private static final List<String> WHITELIST = Arrays.asList("/login", "/logout", "/health");
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)

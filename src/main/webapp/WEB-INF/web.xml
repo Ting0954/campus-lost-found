@@ -113,4 +113,14 @@
         <url-pattern>/myitems</url-pattern>
     </servlet-mapping>
 
+    <!-- 健康检查（无需登录，部署后探活） -->
+    <servlet>
+        <servlet-name>healthServlet</servlet-name>
+        <servlet-class>com.lab.lostfound.servlet.HealthServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>healthServlet</servlet-name>
+        <url-pattern>/health</url-pattern>
+    </servlet-mapping>
+
 </web-app>
