@@ -39,6 +39,9 @@
         .st.done { background: #e8f7ee; color: #1e7d43; }
         .self { color: #9aa6b5; font-size: 12px; }
         .empty { text-align: center; color: #9aa6b5; padding: 34px 0 !important; }
+        .search { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+        .search input[type=text] { padding: 9px 12px; border: 1px solid #d3dce8; border-radius: 8px; font-size: 13.5px; font-family: inherit; color: #2c3e50; background: #fff; min-width: 200px; }
+        .search select { padding: 9px 10px; border: 1px solid #d3dce8; border-radius: 8px; font-size: 13.5px; font-family: inherit; color: #2c3e50; background: #fff; }
         .foot { margin-top: 18px; color: #8a94a6; font-size: 12.5px; line-height: 1.7; }
     </style>
 </head>
@@ -68,6 +71,25 @@
                 </c:choose>
             </div>
         </c:if>
+
+        <form method="get" action="${pageContext.request.contextPath}/items" class="search">
+            <input type="text" name="keyword" value="<c:out value='${keyword}'/>" placeholder="按物品名称关键词搜索">
+            <select name="type">
+                <option value="">全部类型</option>
+                <option value="lost" <c:if test="${selType == 'lost'}">selected</c:if>>失物</option>
+                <option value="found" <c:if test="${selType == 'found'}">selected</c:if>>招领</option>
+            </select>
+            <select name="category">
+                <option value="">全部分类</option>
+                <option value="证件" <c:if test="${selCategory == '证件'}">selected</c:if>>证件</option>
+                <option value="电子" <c:if test="${selCategory == '电子'}">selected</c:if>>电子</option>
+                <option value="书籍" <c:if test="${selCategory == '书籍'}">selected</c:if>>书籍</option>
+                <option value="生活用品" <c:if test="${selCategory == '生活用品'}">selected</c:if>>生活用品</option>
+                <option value="其他" <c:if test="${selCategory == '其他'}">selected</c:if>>其他</option>
+            </select>
+            <button class="btn-sm" type="submit">查询</button>
+            <a class="btn-sm" style="background:#eef2f7;color:#445 !important;" href="${pageContext.request.contextPath}/items">重置</a>
+        </form>
 
         <div class="meta">当前共 <b>${fn:length(itemList)}</b> 条信息</div>
 

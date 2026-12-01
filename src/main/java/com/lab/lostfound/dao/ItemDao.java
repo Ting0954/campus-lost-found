@@ -49,6 +49,48 @@ public class ItemDao extends BaseDao {
         return list;
     }
 
+    /**
+     * 按标题关键词、类型、分类组合筛选；空条件不参与过滤，全部使用占位符防注入。
+     *
+     * @param keyword  标题关键词（可空）
+     * @param type     类型 lost/found（可空）
+     * @param category 分类（可空）
+     */
+    public List<Item> findByCondition(String keyword, String type, String category) {
+        StringBuilder sql = new StringBuilder("SELECT ").append(SELECT_COLUMNS)
+                .append("FROM item WHERE 1=1");
+        List<String> params = new ArrayList<>();
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append(" AND title LIKE ?");
+            params.add("%" + keyword.trim() + "%");
+        }
+        if (type != null && !type.trim().isEmpty()) {
+            sql.append(" AND type = ?");
+            params.add(type.trim());
+        }
+        if (category != null && !category.trim().isEmpty()) {
+            sql.append(" AND category = ?");
+            params.add(category.trim());
+        }
+        sql.append(" ORDER BY id DESC");
+
+        List<Item> list = new ArrayList<>();
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setString(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw wrap("条件查询物品列表", e);
+        }
+        return list;
+    }
+
     public Item findById(Integer itemId) {
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(SELECT_BY_ID)) {

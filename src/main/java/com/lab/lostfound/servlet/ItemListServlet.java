@@ -20,8 +20,15 @@ public class ItemListServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        List<Item> itemList = itemService.listAll();
+        String keyword = request.getParameter("keyword");
+        String type = request.getParameter("type");
+        String category = request.getParameter("category");
+        List<Item> itemList = itemService.listFiltered(keyword, type, category);
         request.setAttribute("itemList", itemList);
+        // 回显当前筛选条件，供搜索表单回填
+        request.setAttribute("keyword", keyword);
+        request.setAttribute("selType", type);
+        request.setAttribute("selCategory", category);
         request.getRequestDispatcher("/WEB-INF/jsp/item-list.jsp").forward(request, response);
     }
 }
