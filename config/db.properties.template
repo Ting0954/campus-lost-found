@@ -1,0 +1,10 @@
+# ============================================================
+# 数据库连接配置模板（入库）
+# 用法：复制本文件为 src/main/resources/db.properties，按本机填写；
+#       也可不建文件，直接用环境变量覆盖：DB_URL / DB_USERNAME / DB_PASSWORD。
+# 优先级：环境变量 > src/main/resources/db.properties > 代码默认值兜底。
+# ============================================================
+jdbc.driver=com.mysql.jdbc.Driver
+jdbc.url=jdbc:mysql://localhost:3306/lost_found_db?useUnicode=true&characterEncoding=utf8&useSSL=false
+jdbc.username=root
+jdbc.password=your_password
